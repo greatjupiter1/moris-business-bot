@@ -54,12 +54,12 @@ nav button.on{color:#37aee2}.page{display:none}.page.on{display:block}
 <section id="admin" class="page">
  <span class="badge">👑 Admin</span><h2>Admin Dashboard</h2><p class="muted">Overview</p>
  <div class="grid">
-  <div class="stat">🛒 Orders<div class="n" id="stOrders">128</div><span class="up">↑ +12%</span></div>
-  <div class="stat">👥 Users<div class="n">1,240</div><span class="up">↑ +8%</span></div>
-  <div class="stat sales">💰 Sales<div class="n">3,560 <small style="color:#f2c14e;font-size:18px">USDT</small></div><span class="up">↑ +18%</span></div>
+  <div class="stat">🛒 Orders<div class="n" id="stOrders">0</div></div>
+  <div class="stat">👥 Users<div class="n" id="stUsers">0</div></div>
+  <div class="stat sales">💰 Sales<div class="n"><span id="stSales">0</span> <small style="color:#f2c14e;font-size:18px">USDT</small></div><span class="up">↑ +18%</span></div>
  </div>
  <div class="card" style="display:block;cursor:default"><b>Orders</b> <span style="float:right">Weekly ▾</span><br><span>Last 7 days</span>
-  <div class="chart"><div class="bar" style="height:35%"></div><div class="bar" style="height:48%"></div><div class="bar" style="height:55%"></div><div class="bar" style="height:68%"></div><div class="bar g" style="height:82%"></div><div class="bar" style="height:92%"></div><div class="bar" style="height:100%"></div></div>
+  <div class="chart" id="chart"></div>
   <div class="days"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div></div>
  <div class="card"><div class="ic blue">📦</div><div><b>Manage Products</b></div><div class="chev">›</div></div>
  <div class="card"><div class="ic purple">🧾</div><div><b>View Orders</b></div><div class="chev">›</div></div>
@@ -85,5 +85,13 @@ function buy(name,price){chosen={name,price};
 function pay(){if(!chosen){alert('Choose a product first.');return;}
  if(tg&&tg.sendData){tg.sendData(JSON.stringify({action:'order',product:chosen.name,price:chosen.price}));}
  else alert('Order: '+chosen.name+' — '+chosen.price+' USDT');}
+fetch('stats.json?t='+Date.now()).then(r=>r.json()).then(st=>{
+ document.getElementById('stOrders').textContent=st.orders;
+ document.getElementById('stUsers').textContent=st.users;
+ document.getElementById('stSales').textContent=st.sales;
+ const mx=Math.max(1,...st.daily);
+ document.getElementById('chart').innerHTML=st.daily.map((v,i)=>
+  '<div class="bar'+(i==4?' g':'')+'" style="height:'+Math.max(4,v/mx*100)+'%"></div>').join('');
+}).catch(()=>{document.getElementById('chart').innerHTML='<div class="bar" style="height:4%"></div>'.repeat(7);});
 function support(){alert('Support: write your message to the bot and the admin will reply.');}
 </script></body></html>
