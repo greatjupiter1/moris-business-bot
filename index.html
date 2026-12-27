@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Moris Business Bots</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{background:radial-gradient(120% 90% at 50% 0%,#123a5e 0%,#0a1626 45%,#050b14 100%);color:#fff;min-height:100vh;padding:22px 18px 96px}
+.logo{width:118px;height:118px;margin:26px auto 18px;border-radius:50%;display:grid;place-items:center;font-size:58px;
+ background:linear-gradient(145deg,#37aee2,#1e96c8);box-shadow:0 0 0 3px #d9a441,0 18px 45px rgba(30,150,200,.45)}
+h1{font-size:34px;text-align:center} .sub{text-align:center;color:#b9c9da;margin:12px 8px 26px;line-height:1.55;font-size:16px}
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:18px;margin:14px 0;
+ display:flex;align-items:center;gap:16px;cursor:pointer;backdrop-filter:blur(8px)}
+.card:active{transform:scale(.985)} .ic{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-size:27px;flex:none}
+.blue{background:#1e96c8}.purple{background:#6d5bd0}.teal{background:#0e7c86}.gold{background:#8a6420}
+.card b{font-size:19px;display:block}.card span{color:#aebfd2;font-size:14px}.chev{margin-left:auto;color:#8fa6bd;font-size:24px}
+.price{margin-left:auto;background:#1e96c8;border-radius:12px;padding:9px 13px;font-weight:700;white-space:nowrap}
+.pay{width:100%;border:0;border-radius:18px;padding:19px;font-size:19px;font-weight:800;color:#fff;margin-top:22px;
+ background:linear-gradient(90deg,#1e96c8,#37aee2);box-shadow:0 12px 30px rgba(30,150,200,.4)}
+h2{font-size:30px;margin:8px 0 4px}.muted{color:#aebfd2;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.stat{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:18px}
+.stat .n{font-size:32px;font-weight:800;margin-top:8px}.up{color:#39d98a;font-size:14px;font-weight:700}
+.sales{grid-column:1/-1;background:linear-gradient(90deg,rgba(217,164,65,.22),rgba(255,255,255,.05));border-color:rgba(217,164,65,.5)}
+.chart{display:flex;align-items:flex-end;gap:10px;height:110px;margin-top:16px}
+.bar{flex:1;border-radius:8px 8px 3px 3px;background:linear-gradient(#37aee2,#1e6fa8)}.bar.g{background:linear-gradient(#f2c14e,#c98f1d)}
+.days{display:flex;gap:10px;color:#8fa6bd;font-size:12px;margin-top:8px}.days span{flex:1;text-align:center}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(5,11,20,.92);backdrop-filter:blur(12px);display:flex;
+ border-top:1px solid rgba(255,255,255,.12);padding:10px 6px calc(10px + env(safe-area-inset-bottom))}
+nav button{flex:1;background:none;border:0;color:#8fa6bd;font-size:13px;cursor:pointer}nav button i{display:block;font-size:23px;font-style:normal;margin-bottom:3px}
+nav button.on{color:#37aee2}.page{display:none}.page.on{display:block}
+.badge{float:right;background:rgba(217,164,65,.2);color:#f2c14e;border:1px solid rgba(217,164,65,.6);padding:6px 12px;border-radius:999px;font-size:13px;font-weight:700}
+</style></head><body>
+
+<section id="home" class="page on">
+ <div class="logo">✈️</div><h1>Welcome!</h1>
+ <p class="sub">Welcome to Moris Business Bots.<br>Your store is ready — choose an option below to continue.</p>
+ <div class="card" onclick="go('shop')"><div class="ic blue">🛒</div><div><b>Order</b></div><div class="chev">›</div></div>
+ <div class="card" onclick="go('orders')"><div class="ic purple">🧾</div><div><b>My Orders</b></div><div class="chev">›</div></div>
+ <div class="card" onclick="support()"><div class="ic teal">🎧</div><div><b>Support</b></div><div class="chev">›</div></div>
+</section>
+
+<section id="shop" class="page">
+ <h2>Shop</h2><p class="muted">Choose a product to order.</p>
+ <div class="card" onclick="buy('Premium Account',12)"><div class="ic blue">👑</div><div><b>Premium Account</b><span>1 Month • Instant Delivery</span></div><div class="price">12 USDT</div></div>
+ <div class="card" onclick="buy('Netflix Premium',15)"><div class="ic" style="background:#111;color:#e50914;font-weight:900">N</div><div><b>Netflix Premium</b><span>1 Month • Instant Delivery</span></div><div class="price">15 USDT</div></div>
+ <div class="card" onclick="buy('ChatGPT Plus',20)"><div class="ic teal">🤖</div><div><b>ChatGPT Plus</b><span>1 Month • Instant Delivery</span></div><div class="price">20 USDT</div></div>
+ <button class="pay" onclick="pay()">₮&nbsp; Pay with USDT</button>
+</section>
+
+<section id="orders" class="page">
+ <h2>My Orders</h2><p class="muted" id="orderList">No orders yet. Choose a product in the Shop.</p>
+</section>
+
+<section id="admin" class="page">
+ <span class="badge">👑 Admin</span><h2>Admin Dashboard</h2><p class="muted">Overview</p>
+ <div class="grid">
+  <div class="stat">🛒 Orders<div class="n" id="stOrders">128</div><span class="up">↑ +12%</span></div>
+  <div class="stat">👥 Users<div class="n">1,240</div><span class="up">↑ +8%</span></div>
+  <div class="stat sales">💰 Sales<div class="n">3,560 <small style="color:#f2c14e;font-size:18px">USDT</small></div><span class="up">↑ +18%</span></div>
+ </div>
+ <div class="card" style="display:block;cursor:default"><b>Orders</b> <span style="float:right">Weekly ▾</span><br><span>Last 7 days</span>
+  <div class="chart"><div class="bar" style="height:35%"></div><div class="bar" style="height:48%"></div><div class="bar" style="height:55%"></div><div class="bar" style="height:68%"></div><div class="bar g" style="height:82%"></div><div class="bar" style="height:92%"></div><div class="bar" style="height:100%"></div></div>
+  <div class="days"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div></div>
+ <div class="card"><div class="ic blue">📦</div><div><b>Manage Products</b></div><div class="chev">›</div></div>
+ <div class="card"><div class="ic purple">🧾</div><div><b>View Orders</b></div><div class="chev">›</div></div>
+ <div class="card"><div class="ic teal">⚙️</div><div><b>Bot Settings</b></div><div class="chev">›</div></div>
+</section>
+
+<nav>
+ <button id="n-home" class="on" onclick="go('home')"><i>⌂</i>Home</button>
+ <button id="n-shop" onclick="go('shop')"><i>🛍</i>Shop</button>
+ <button id="n-orders" onclick="go('orders')"><i>🧾</i>Orders</button>
+ <button id="n-admin" onclick="go('admin')"><i>👑</i>Admin</button>
+</nav>
+<script>
+const tg=window.Telegram&&Telegram.WebApp; if(tg){tg.ready();tg.expand();}
+let chosen=null;
+function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+ document.getElementById(id).classList.add('on');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));
+ const n=document.getElementById('n-'+id); if(n)n.classList.add('on'); window.scrollTo(0,0);}
+function buy(name,price){chosen={name,price};
+ document.getElementById('orderList').textContent='Selected: '+name+' — '+price+' USDT. Tap Pay with USDT in the Shop to confirm.';
+ if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred('light');}
+function pay(){if(!chosen){alert('Choose a product first.');return;}
+ if(tg&&tg.sendData){tg.sendData(JSON.stringify({action:'order',product:chosen.name,price:chosen.price}));}
+ else alert('Order: '+chosen.name+' — '+chosen.price+' USDT');}
+function support(){alert('Support: write your message to the bot and the admin will reply.');}
+</script></body></html>
